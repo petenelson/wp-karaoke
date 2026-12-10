@@ -9,9 +9,12 @@ import {
 	useBlockProps,
 	InspectorControls,
 	InnerBlocks,
+	MediaUpload,
+	MediaUploadCheck,
 	PanelColorSettings,
 } from '@wordpress/block-editor';
 import {
+	Button,
 	PanelBody,
 	RangeControl,
 	SelectControl,
@@ -95,6 +98,9 @@ export default function Edit( { attributes, setAttributes } ) {
 		password,
 		tickerQueueLimit,
 		showFakeSingersButton,
+		welcomeBackgroundImageId,
+		welcomeBackgroundImageOpacity,
+		welcomeBackgroundImageBlur,
 	} = attributes;
 
 	// Set the same color custom properties the front end uses (see NowPlaying::get_color_style()).
@@ -137,6 +143,25 @@ export default function Edit( { attributes, setAttributes } ) {
 			] ),
 		};
 	}, [] );
+
+	const welcomeImage = useSelect(
+		( select ) =>
+			welcomeBackgroundImageId
+				? select( coreStore ).getMedia( welcomeBackgroundImageId, { context: 'view' } )
+				: null,
+		[ welcomeBackgroundImageId ]
+	);
+
+	const welcomeImageUrl = welcomeImage?.source_url || '';
+
+	// Match NowPlaying::get_welcome_background_style() so the preview looks like the front end.
+	const welcomeStyle = welcomeImageUrl
+		? {
+			'--wpkq-welcome-bg-image': `url("${ welcomeImageUrl }")`,
+			'--wpkq-welcome-bg-opacity': welcomeBackgroundImageOpacity / 100,
+			'--wpkq-welcome-bg-blur': `${ welcomeBackgroundImageBlur }px`,
+		}
+		: {};
 
 	const venueOptions = [
 		{ label: __( '— Select a venue —', 'wp-karaoke' ), value: 0 },
@@ -193,6 +218,65 @@ export default function Edit( { attributes, setAttributes } ) {
 						) }
 					/>
 				</PanelBody>
+				<PanelBody
+					title={ __( 'Welcome Background Image', 'wp-karaoke' ) }
+					initialOpen={ false }
+				>
+					<MediaUploadCheck>
+						<MediaUpload
+							onSelect={ ( media ) =>
+								setAttributes( { welcomeBackgroundImageId: media.id } )
+							}
+							allowedTypes={ [ 'image' ] }
+							value={ welcomeBackgroundImageId }
+							render={ ( { open } ) => (
+								<>
+									{ welcomeImageUrl && (
+										<img
+											className="wpkq-monitor-editor-preview__image-preview"
+											src={ welcomeImageUrl }
+											alt=""
+										/>
+									) }
+									<Button variant="secondary" onClick={ open }>
+										{ welcomeBackgroundImageId
+											? __( 'Replace image', 'wp-karaoke' )
+											: __( 'Select image', 'wp-karaoke' ) }
+									</Button>
+								</>
+							) }
+						/>
+					</MediaUploadCheck>
+					{ !! welcomeBackgroundImageId && (
+						<>
+							<Button
+								variant="link"
+								isDestructive
+								onClick={ () => setAttributes( { welcomeBackgroundImageId: 0 } ) }
+							>
+								{ __( 'Remove image', 'wp-karaoke' ) }
+							</Button>
+							<RangeControl
+								label={ __( 'Opacity (%)', 'wp-karaoke' ) }
+								value={ welcomeBackgroundImageOpacity }
+								onChange={ ( value ) =>
+									setAttributes( { welcomeBackgroundImageOpacity: value ?? 50 } )
+								}
+								min={ 0 }
+								max={ 100 }
+							/>
+							<RangeControl
+								label={ __( 'Blur (px)', 'wp-karaoke' ) }
+								value={ welcomeBackgroundImageBlur }
+								onChange={ ( value ) =>
+									setAttributes( { welcomeBackgroundImageBlur: value ?? 0 } )
+								}
+								min={ 0 }
+								max={ 50 }
+							/>
+						</>
+					) }
+				</PanelBody>
 				<PanelColorSettings
 					title={ __( 'Monitor Colors', 'wp-karaoke' ) }
 					initialOpen={ false }
@@ -225,10 +309,15 @@ export default function Edit( { attributes, setAttributes } ) {
 						? __( 'Welcome screen content (shown before a video loads):', 'wp-karaoke' )
 						: __( 'Please select a venue in the block settings panel.', 'wp-karaoke' ) }
 				</div>
-				<InnerBlocks
-					template={ [ [ 'core/paragraph', { placeholder: __( 'Add a welcome message…', 'wp-karaoke' ) } ] ] }
-					templateLock={ false }
-				/>
+				<div
+					className={ `wpkq-monitor-editor-preview__welcome${ welcomeImageUrl ? ' wpkq-has-welcome-bg' : '' }` }
+					style={ welcomeStyle }
+				>
+					<InnerBlocks
+						template={ [ [ 'core/paragraph', { placeholder: __( 'Add a welcome message…', 'wp-karaoke' ) } ] ] }
+						templateLock={ false }
+					/>
+				</div>
 				<TickerPreview />
 			</div>
 		</>

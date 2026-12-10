@@ -98,6 +98,8 @@ if ( ! $is_authorized ) {
 }
 
 $rest_url = esc_url_raw( rest_url( 'wpkq/v1/queue?slug=' . rawurlencode( $venue_slug ) ) );
+
+$welcome_bg_style = NowPlaying::get_welcome_background_style( $attributes );
 ?>
 <div
 	<?php echo $block_props; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
@@ -122,7 +124,13 @@ $rest_url = esc_url_raw( rest_url( 'wpkq/v1/queue?slug=' . rawurlencode( $venue_
 		<div class="wpkq-monitor__progress">
 			<div class="wpkq-monitor__progress-bar" id="wpkq-progress-bar"></div>
 		</div>
-		<div class="wpkq-monitor__welcome" id="wpkq-welcome">
+		<div
+			class="wpkq-monitor__welcome<?php echo '' !== $welcome_bg_style ? ' wpkq-has-welcome-bg' : ''; ?>"
+			id="wpkq-welcome"
+			<?php if ( '' !== $welcome_bg_style ) : ?>
+			style="<?php echo esc_attr( $welcome_bg_style ); ?>"
+			<?php endif; ?>
+		>
 			<?php if ( ! empty( trim( $content ) ) ) : ?>
 				<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			<?php else : ?>
