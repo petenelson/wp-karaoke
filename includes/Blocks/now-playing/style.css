@@ -174,6 +174,30 @@
 	display: none;
 }
 
+/*
+ * Optional welcome screen background image. The image sits on a pseudo-element
+ * behind the welcome content, so opacity and blur do not affect the content.
+ * The negative inset pushes the soft blurred edges outside the visible area.
+ */
+.wpkq-has-welcome-bg {
+	isolation: isolate;
+	overflow: hidden;
+}
+
+.wpkq-has-welcome-bg::before {
+	content: "";
+	position: absolute;
+	inset: calc( var( --wpkq-welcome-bg-blur, 0px ) * -2 );
+	z-index: -1;
+	background-image: var( --wpkq-welcome-bg-image );
+	background-position: center;
+	background-size: cover;
+	background-repeat: no-repeat;
+	opacity: var( --wpkq-welcome-bg-opacity, 0.5 );
+	filter: blur( var( --wpkq-welcome-bg-blur, 0px ) );
+	pointer-events: none;
+}
+
 .wpkq-monitor__welcome-text {
 	color: #fff;
 	font-size: clamp( 1.5rem, 4vw, 3rem );

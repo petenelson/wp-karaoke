@@ -55,6 +55,18 @@
 		"tickerOnStageTextColor": {
 			"type": "string",
 			"default": ""
+		},
+		"welcomeBackgroundImageId": {
+			"type": "integer",
+			"default": 0
+		},
+		"welcomeBackgroundImageOpacity": {
+			"type": "integer",
+			"default": 50
+		},
+		"welcomeBackgroundImageBlur": {
+			"type": "integer",
+			"default": 0
 		}
 	},
 	"editorScript": "file:../../../dist/js/block-now-playing-editor.js",

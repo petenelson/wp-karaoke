@@ -29,6 +29,21 @@
 	transition: none;
 }
 
+.wpkq-monitor-editor-preview__welcome {
+	position: relative;
+	margin-top: 8px;
+}
+
+.wpkq-monitor-editor-preview__welcome.wpkq-has-welcome-bg {
+	min-height: 200px;
+}
+
+.wpkq-monitor-editor-preview__image-preview {
+	display: block;
+	max-width: 100%;
+	margin-bottom: 8px;
+}
+
 .wpkq-monitor-editor-preview__ticker {
 	margin-top: 24px;
 }

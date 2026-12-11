@@ -164,6 +164,38 @@ class NowPlaying {
 	}
 
 	/**
+	 * Build the inline style of CSS custom properties for the welcome screen background image.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return string Inline style declarations, or an empty string when no image is set.
+	 */
+	public static function get_welcome_background_style( array $attributes ): string {
+		$image_id = isset( $attributes['welcomeBackgroundImageId'] ) ? absint( $attributes['welcomeBackgroundImageId'] ) : 0;
+
+		if ( ! $image_id ) {
+			return '';
+		}
+
+		$image_url = wp_get_attachment_image_url( $image_id, 'full' );
+
+		if ( ! $image_url ) {
+			return '';
+		}
+
+		$opacity = isset( $attributes['welcomeBackgroundImageOpacity'] ) ? (int) $attributes['welcomeBackgroundImageOpacity'] : 50;
+		$opacity = min( 100, max( 0, $opacity ) );
+		$blur    = isset( $attributes['welcomeBackgroundImageBlur'] ) ? (int) $attributes['welcomeBackgroundImageBlur'] : 0;
+		$blur    = min( 50, max( 0, $blur ) );
+
+		return sprintf(
+			'--wpkq-welcome-bg-image:url("%1$s");--wpkq-welcome-bg-opacity:%2$s;--wpkq-welcome-bg-blur:%3$dpx;',
+			esc_url( $image_url ),
+			$opacity / 100,
+			$blur
+		);
+	}
+
+	/**
 	 * Get the fake singers used by the "Load Fake Singers" button and the editor ticker preview.
 	 *
 	 * The first singer is placed on stage; the rest are added to the queue in order.
