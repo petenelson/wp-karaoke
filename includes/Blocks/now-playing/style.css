@@ -305,6 +305,16 @@
 	font-style: italic;
 }
 
+/*
+ * The monitor is exactly one screen tall. Twenty Fifteen sets
+ * `html { overflow-y: scroll; }`, which shows an empty scrollbar track, and
+ * WordPress adds a 32px top margin to `html` for the hidden admin bar.
+ */
+html:has( body.wp-theme-twentyfifteen.wpkq-has-now-playing-block ) {
+	overflow-y: hidden;
+	margin-top: 0 !important;
+}
+
 /* Styles for adjusting the theme's output. */
 .wp-theme-twentyfifteen.wpkq-has-now-playing-block {
 
